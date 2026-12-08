@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Кроссворд-программист</title>
+<style>
+:root{--bg:#fff8e7;--card:#fff;--ink:#023047;--acc:#ffb703;--ok:#2a9d4a;--bad:#d62828;--blue:#219ebc;--line:#d9c89a;--cell:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10222c;--card:#1a3441;--ink:#f3ecd8;--ok:#5fd07f;--bad:#ff6b6b;--blue:#6cc8e3;--line:#3c5b6b;--cell:#223f4e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10222c;--card:#1a3441;--ink:#f3ecd8;--ok:#5fd07f;--bad:#ff6b6b;--blue:#6cc8e3;--line:#3c5b6b;--cell:#223f4e;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Comic Sans MS","Comic Relief","Trebuchet MS",system-ui,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:12px}
+h1{margin:2px 0 8px;font-size:clamp(20px,5vw,28px);text-align:center}
+.tabs{display:flex;gap:6px;margin-bottom:8px}
+.tabs button{flex:1;font:inherit;font-size:clamp(13px,3.6vw,17px);padding:9px 4px;border-radius:12px;border:3px solid var(--blue);background:transparent;color:var(--ink);cursor:pointer}
+.tabs button.on{background:var(--blue);color:#fff}
+.stats{display:flex;justify-content:space-between;font-size:16px;margin-bottom:6px}
+.card{background:var(--card);border-radius:18px;padding:14px;box-shadow:0 3px 0 var(--line);margin-bottom:10px}
+.gw{overflow-x:auto;padding:4px 0}
+#grid{display:grid;gap:2px;width:max-content;margin:0 auto}
+.c{width:var(--cs);height:var(--cs);position:relative;border-radius:5px;background:var(--cell);border:2px solid var(--blue);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:calc(var(--cs)*.55);cursor:pointer}
+.c.e{border:0;background:transparent;cursor:default}
+.c.act{background:var(--acc);color:#023047}
+.c.sol{background:var(--ok);border-color:var(--ok);color:#fff}
+.c small{position:absolute;left:2px;top:0;font-size:calc(var(--cs)*.3);color:var(--bad);font-weight:700}
+.c.sol small,.c.act small{color:inherit}
+.type{display:inline-block;background:var(--acc);color:#023047;border-radius:10px;padding:3px 10px;font-weight:700;font-size:14px}
+.q{font-size:clamp(17px,4.4vw,21px);margin:8px 0}
+.pat{font-size:26px;letter-spacing:3px;font-weight:700;color:var(--blue);margin:6px 0;word-break:break-all}
+.prog{background:rgba(120,120,120,.12);border-radius:12px;padding:8px;margin:6px 0;display:inline-block;min-width:min(100%,300px);max-width:100%}
+.blk{color:#fff;border-radius:8px;padding:7px 11px;margin:4px 0;font-size:clamp(14px,3.8vw,18px)}
+.f{background:#2a7de1}.r,.l{background:#7b4fd1}.qq{border:3px dashed var(--blue);color:var(--blue);text-align:center;font-weight:700}
+.rep{background:#f08c00;padding:6px}.rep>.hd{font-weight:700;padding:2px 6px 4px}.rep>.in{background:rgba(255,255,255,.25);border-radius:6px;padding:2px 8px;margin-left:10px}
+.row{display:flex;gap:8px;margin-top:8px}
+input{flex:1;min-width:0;font:inherit;font-size:22px;text-transform:uppercase;padding:10px;border-radius:12px;border:3px solid var(--blue);background:var(--card);color:var(--ink)}
+input.shake{animation:sh .4s;border-color:var(--bad)}
+@keyframes sh{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.btn{font:inherit;font-size:19px;font-weight:700;padding:10px 18px;border-radius:12px;border:0;background:var(--acc);color:#023047;cursor:pointer}
+.msg{min-height:26px;margin-top:8px;font-size:18px;font-weight:700}.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+.hint{font-size:16px;margin-top:4px}
+.list{display:flex;flex-wrap:wrap;gap:6px}
+.list button{font:inherit;font-size:15px;padding:6px 10px;border-radius:10px;border:2px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.list button.s{background:var(--ok);border-color:var(--ok);color:#fff}
+.list button.a{border-color:var(--acc);background:var(--acc);color:#023047}
+.big{font-size:54px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🤖 Кроссворд-программист</h1>
+  <div class="tabs" id="tabs"></div>
+  <div class="stats"><span id="pr"></span><span id="er"></span></div>
+  <div class="card"><div class="gw"><div id="grid"></div></div></div>
+  <div class="card" id="card"></div>
+  <div class="card"><div class="list" id="list"></div></div>
+</div>
+<script>
+function f(v){return{t:"f",v:v}}function r(v){return{t:"r",v:v}}function l(v){return{t:"l",v:v}}function rep(n,b){return{t:"rep",n:n,b:b}}
+var Q={t:"q"};
+var NAMES=["1. Новичок","2. Конструктор","3. Программист"];
+var CL={
+"БАЛКА":["Длинная деталь с дырочками. Из неё делают каркас модели",null,"Первая буква Б."],
+"ОСЬ":["Палочка, на которую надевают колесо или шестерню",null,"Всего три буквы, первая О."],
+"ЛАМПА":["Светится на хабе разными цветами",null,"Её включают, когда темно."],
+"ШЕСТЕРНЯ":["Колесо с зубчиками. Передаёт вращение",null,"Слово начинается на ШЕСТ…"],
+"РЕМЕНЬ":["Резиновое колечко. Передаёт вращение от одной детали к другой",null,"Похож на пояс из одежды."],
+"ЛЕГО":["Так называется набор, из которого мы собираем роботов",null,"Четыре буквы, первая Л."],
+"ВПЕРЕД":["В какую сторону едет робот?",[f(100),f(100),f(100)],"Он не поворачивает и не едет назад."],
+"ПРЯМАЯ":["Какую линию нарисует робот на полу?",[f(200),f(200)],"Он ни разу не поворачивает."],
+"УГОЛ":["Что получится из этой программы?",[f(200),r(90),f(200)],"Две стороны встретились в одной точке."],
+"КВАДРАТ":["Какую фигуру нарисует робот?",[rep(4,[f(200),r(90)])],"Четыре одинаковые стороны."],
+"ПОВОРОТ":["Робот должен нарисовать уголок. Какого блока не хватает?",[f(200),Q,f(200)],"Что меняет направление движения?"],
+"ПРОГРАММА":["Набор команд для робота. Как он называется?",[f(100),r(90),f(100)],"Девять букв, начинается на ПРО…"],
+"ЛЕСЕНКА":["Что нарисует робот? По ней можно подниматься.",[rep(3,[f(100),r(90),f(100),l(90)])],"Вверх, вправо, вверх, вправо…"],
+"ЦИКЛ":["Блок «повторять» ещё называют так. (4 буквы)",null,"Начинается на Ц."],
+"БАГ":["Робот хотел нарисовать квадрат, но в программе ошибка. Как её называют? (3 буквы)",[rep(4,[f(200),r(45)])],"По-английски так называют жучка 🐞."],
+"КОМАНДА":["Один блок в программе, например «ехать вперёд». Как он называется?",[f(200)],"Слово начинается на КОМ…"]
+};
+var LAY=[[["ШЕСТЕРНЯ",0,6,0],["РЕМЕНЬ",6,2,1],["ЛАМПА",4,4,0],["ЛЕГО",1,5,1],["ОСЬ",1,8,0],["БАЛКА",8,0,1]],[["КВАДРАТ",0,7,0],["ВПЕРЕД",3,2,1],["ПОВОРОТ",1,2,0],["ПРЯМАЯ",2,5,0],["УГОЛ",6,0,1]],[["ПРОГРАММА",0,6,0],["ЛЕСЕНКА",5,0,1],["КОМАНДА",8,0,1],["БАГ",3,4,1],["ЦИКЛ",2,0,0]]];
+var lv=0,cur=-1,mist=0,sol=[],tm=0,words=[],cells={},card=document.getElementById("card");
+function load(L){lv=L;words=LAY[L].map(function(a){return{w:a[0],x:a[1],y:a[2],d:a[3],n:0}});
+ var st=words.slice().sort(function(a,b){return a.y-b.y||a.x-b.x}),k=0,seen={};
+ st.forEach(function(w){var key=w.x+","+w.y;if(!seen[key])seen[key]=++k;w.n=seen[key]});
+ cells={};words.forEach(function(w,wi){for(var i=0;i<w.w.length;i++){var x=w.x+(w.d?0:i),y=w.y+(w.d?i:0),key=x+","+y;
+  if(!cells[key])cells[key]={x:x,y:y,ch:w.w[i],ws:[],n:0};cells[key].ws.push(wi);if(i===0)cells[key].n=w.n}});
+ sol=words.map(function(){return false});tabs();grid();
+ cur=-1;next();}
+function tabs(){document.getElementById("tabs").innerHTML=NAMES.map(function(n,i){return'<button class="'+(i===lv?"on":"")+'" data-l="'+i+'">'+n+(done(i)?" ✓":"")+'</button>'}).join("")}
+var DONE={};function done(i){return DONE[i]}
+function known(wi){var w=words[wi],p="";for(var i=0;i<w.w.length;i++){var c=cells[(w.x+(w.d?0:i))+","+(w.y+(w.d?i:0))];p+=c.s?c.ch:"_";p+=" "}return p}
+function grid(){var xs=Object.keys(cells).map(function(k){return cells[k].x}),ys=Object.keys(cells).map(function(k){return cells[k].y});
+ var W=Math.max.apply(0,xs)+1,H=Math.max.apply(0,ys)+1,cs=Math.min(40,(Math.min(innerWidth,720)-56)/W);
+ var g=document.getElementById("grid");g.style.setProperty("--cs",cs+"px");g.style.gridTemplateColumns="repeat("+W+",var(--cs))";
+ var h="";for(var y=0;y<H;y++)for(var x=0;x<W;x++){var c=cells[x+","+y];
+  if(!c)h+='<div class="c e"></div>';else{var cl="c"+(c.s?" sol":"")+(cur>=0&&c.ws.indexOf(cur)>=0?" act":"");
+   h+='<div class="'+cl+'" data-k="'+x+","+y+'">'+(c.n?"<small>"+c.n+"</small>":"")+(c.s?c.ch:"")+'</div>'}}
+ g.innerHTML=h;
+ document.getElementById("list").innerHTML=words.map(function(w,i){return'<button data-w="'+i+'" class="'+(sol[i]?"s":(i===cur?"a":""))+'">'+w.n+(w.d?"↓":"→")+(sol[i]?" ✓":"")+'</button>'}).join("");
+ var n=sol.filter(Boolean).length;document.getElementById("pr").textContent="Слов угадано: "+n+" из "+words.length;
+ document.getElementById("er").textContent="Ошибки: "+mist}
+function blk(L){var s="";L.forEach(function(b){
+ if(b.t==="rep")s+='<div class="blk rep"><div class="hd">повторять '+b.n+' раз</div><div class="in">'+blk(b.b)+'</div></div>';
+ else if(b.t==="t")s+="";
+ else if(b.t==="q")s+='<div class="blk qq">? какой блок?</div>';
+ else s+='<div class="blk '+b.t+'">'+(b.t==="f"?"ехать вперёд на "+b.v+" мм":b.t==="l"?"повернуть налево на "+b.v+"°":"повернуть направо на "+b.v+"°")+'</div>'});return s}
+function next(){var k=-1;for(var i=1;i<=words.length;i++){var j=(cur+i+words.length)%words.length;if(!sol[j]){k=j;break}}
+ if(k<0){fin();return}pick(k)}
+function pick(i){cur=i;tm=0;var w=words[i],c=CL[w.w];
+ var h='<span class="type">'+(c[1]?(w.w==="БАГ"?"🐞 Найди ошибку":"🔮 Что сделает программа?"):"📖 Подсказка")+'</span>'+
+  '<div class="q"><b>'+w.n+(w.d?" ↓":" →")+"</b> "+c[0]+"</div>"+(c[1]?'<div class="prog">'+blk(c[1])+"</div>":"")+
+  '<div class="pat">'+known(i)+'<small style="font-size:14px;letter-spacing:0"> ('+w.w.length+' букв)</small></div>'+
+  '<div class="row"><input id="in" maxlength="'+w.w.length+'" autocomplete="off" placeholder="Слово"><button class="btn" id="ok">Готово</button></div>'+
+  '<div class="msg" id="msg"></div><div class="hint" id="hint"></div>';
+ card.innerHTML=h;grid();var inp=document.getElementById("in");
+ inp.onkeydown=function(e){if(e.key==="Enter")check()};document.getElementById("ok").onclick=check}
+function check(){var inp=document.getElementById("in"),v=inp.value.toUpperCase().replace(/Ё/g,"Е").trim(),w=words[cur],m=document.getElementById("msg");
+ if(!v)return;
+ if(v===w.w.replace(/Ё/g,"Е")){sol[cur]=true;for(var i=0;i<w.w.length;i++)cells[(w.x+(w.d?0:i))+","+(w.y+(w.d?i:0))].s=true;
+  m.className="msg ok";m.textContent="Верно! Строка угадана 🎉";var c=cur;grid();
+  card.querySelector(".row").style.display="none";
+  var b=document.createElement("button");b.className="btn";b.textContent="Следующее слово →";b.onclick=next;card.appendChild(b);
+  if(sol.every(Boolean)){b.textContent="Готово! 🏁";}}
+ else{mist++;tm++;m.className="msg bad";m.textContent="Не то. Подумай ещё!";inp.classList.remove("shake");void inp.offsetWidth;inp.classList.add("shake");
+  document.getElementById("er").textContent="Ошибки: "+mist;
+  if(tm>=2)document.getElementById("hint").textContent="💡 "+CL[w.w][CL[w.w].length-1]}}
+function fin(){DONE[lv]=true;tabs();cur=-1;grid();
+ card.innerHTML='<div class="big">🏆</div><h2 style="text-align:center">Уровень пройден!</h2><p style="text-align:center;font-size:19px">Ошибок за всю игру: '+mist+'</p>'+
+  (lv<2?'<div style="text-align:center"><button class="btn" id="nl">Следующий уровень →</button></div>':'<p style="text-align:center;font-size:20px">Все уровни пройдены! Ты настоящий программист 🤖</p>');
+ var nl=document.getElementById("nl");if(nl)nl.onclick=function(){load(lv+1)}}
+document.getElementById("tabs").onclick=function(e){var b=e.target.closest("button");if(b)load(+b.getAttribute("data-l"))};
+document.getElementById("list").onclick=function(e){var b=e.target.closest("button");if(b&&!sol[+b.getAttribute("data-w")])pick(+b.getAttribute("data-w"))};
+document.getElementById("grid").onclick=function(e){var c=e.target.closest(".c[data-k]");if(!c)return;var ws=cells[c.getAttribute("data-k")].ws.filter(function(i){return!sol[i]});if(ws.length)pick(ws[0])};
+load(0);
+</script>
+</body>
+</html>
